@@ -32,6 +32,13 @@ Java-проект версионируется самостоятельно. Д�
 
 ## Telegram-bot
 
+## Организация работы
+
+[Roadmap проекта](docs/roadmap.md) ·
+[Правила совместной работы](docs/workflow.md) ·
+[Реестр задач](tasks/README.md) ·
+[Шаблон задачи](tasks/_template.md)
+
 ## Работа с FPF
 
 FPF Library подключена в `references/fpf/` как Git submodule. После клонирования:
