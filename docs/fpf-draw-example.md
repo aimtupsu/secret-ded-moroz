@@ -27,18 +27,19 @@
 
 ## Что известно из проекта
 
-Java-образец версионируется отдельно. Ссылки на `norm-secret-santa/` ниже доступны,
-если его репозиторий размещён локально; свежий клон основного проекта его не содержит.
+Java-образец версионируется отдельно и отсутствует в свежем клоне проекта.
+Пути к классам указаны относительно локального каталога
+`norm-secret-santa/src/main/java/com/aimtupsu/normsecretsanta/`.
 Наблюдения за кодом относятся к образцу, прочитанному при подготовке этого разбора.
 
-- [SecretSantaParticipant](../norm-secret-santa/src/main/java/com/aimtupsu/normsecretsanta/model/SecretSantaParticipant.java)
+- `model/SecretSantaParticipant.java`
   хранит один необязательный `prohibition` типа `Integer` на участника.
-- [SecretSantaServiceImpl](../norm-secret-santa/src/main/java/com/aimtupsu/normsecretsanta/service/SecretSantaServiceImpl.java)
+- `service/SecretSantaServiceImpl.java`
   формирует отображение «даритель → получатель», затем рассылает письма.
   Комментарии описывают запреты назначения, а реализация проверяет ограничения
   при перестановках. Это сведения о текущем коде, не доказательство выполнения
   будущих требований.
-- [README Java-образца](../norm-secret-santa/README.md) заявляет возможность
+- В `norm-secret-santa/README.md` заявлена возможность
   обойтись без главного организатора, знающего распределение подарков.
   Объём этого обещания для нового web-сервиса ещё не определён.
 
