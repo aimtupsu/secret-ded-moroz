@@ -1,2 +1,5 @@
 # Java reference is maintained in its own repository.
 /norm-secret-santa/
+/backend/.local/
+/backend/santa
+/backend/santa.exe

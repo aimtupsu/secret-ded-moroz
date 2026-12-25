@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{if eq .Mode "form"}}Новая игра{{else if eq .Mode "manage"}}Управление{{else if eq .Mode "player"}}Личная страница{{else}}Проверка ссылки{{end}} · Тайный Дед Мороз</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<aside>
+<div class="brand"><span aria-hidden="true">✳</span> Тайный Дед Мороз</div>
+<div class="intro">
+<p class="label">Праздничная почта</p>
+<h1>Подарки<br>по секрету</h1>
+<p>Соберите друзей для тайного обмена подарками.</p>
+</div>
+<svg viewBox="0 0 440 310" role="img" aria-label="Заснеженный домик в еловом лесу">
+<defs>
+<g id="pine"><path fill="#0e3934" d="M0 0l-24 53h10l-24 45h16l-27 44h98l-27-44h16L14 53h10Z"/><path fill="#fbf5e6" d="M0 0l-24 53 20-11 10 6 9-14Z M-14 53l-24 45 31-16 18 10-9-19Z M-22 98l-27 44 39-16 14 6-5-12Z"/></g>
+<g id="star" fill="#f8d893"><path d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9"/></g>
+</defs>
+<circle cx="310" cy="74" r="41" fill="#f2d397"/>
+<use href="#star" x="67" y="49"/><use href="#star" x="161" y="86"/><use href="#star" x="381" y="34"/>
+<path fill="#b5d0c2" d="M0 170Q102 215 211 174T440 155V310H0Z"/>
+<use href="#pine" transform="translate(338 92) scale(.72)"/><use href="#pine" transform="translate(73 74) scale(.94)"/>
+<path d="M0 198Q118 166 235 210T440 194V310H0Z" fill="#e1e9dd"/>
+<path fill="#ac372e" d="M138 163l63-59 63 59v65H138z"/><path fill="#842b29" d="M264 163h45v64h-45z"/>
+<path d="M269 124V91h17v44" fill="#b44534"/><path fill="#143c38" d="M201 104h56l62 62h-55z"/>
+<path d="M132 165l69-66h58l60 65h-58l-60-55-63 60" fill="#fff8e9" stroke="#fff8e9" stroke-width="8" stroke-linejoin="round"/>
+<path d="M193 226v-43h20v43" fill="#183e37"/>
+<path d="M155 179h21v24h-21zM229 179h21v24h-21zM279 180h17v22h-17z" fill="#ffda8f"/>
+<circle cx="201" cy="146" r="11" fill="#ffda8f"/>
+<path d="M276 78q-20-13-5-26t-9-24" fill="none" stroke="#fff" stroke-opacity=".55" stroke-linecap="round" stroke-width="6"/>
+<use href="#pine" transform="translate(389 61) scale(1.27)"/><use href="#pine" transform="translate(111 127) scale(.84)"/>
+<path fill="#fbf6e9" d="M0 245q64 21 156-9t168-1q65 15 116-12v87H0z"/>
+<path fill="#d4e3dd" d="M201 225q77 13 7 39t-10 46h70q-95-13-30-43t-26-42Z"/>
+<use href="#pine" transform="translate(24 126) scale(1.1)"/><use href="#pine" transform="translate(350 168) scale(.72)"/>
+</svg>
+</aside>
+<section>
+{{if eq .Mode "form"}}
+<p class="label">Организатор</p>
+<h2>Создать игру</h2>
+{{if .Problem}}<p role="alert">{{.Problem}}</p>{{end}}
+<form method="post" action="/games">
+<input type="hidden" name="token" value="{{.Token}}">
+<input type="hidden" name="proof" value="{{.Proof}}">
+<label>Название игры<input name="title" required placeholder="Новый год у друзей" value="{{.Draft.Title}}"></label>
+<div class="row"><label>Ваше имя<input name="name" autocomplete="given-name" required placeholder="Аня" value="{{.Draft.Name}}"></label>
+<label>Электронная почта<input name="email" type="email" required autocomplete="email" placeholder="anya@example.org" value="{{.Draft.Email}}"></label></div>
+<div class="row"><label>Бюджет, ₽<input name="budget" type="number" min="0" placeholder="Необязательно" value="{{.Draft.Budget}}"></label>
+<label>Дата обмена <small>по желанию</small><input name="date" type="date" value="{{.Draft.Date}}"></label></div>
+<div class="note">
+<label>Сохраните ссылку управления<input readonly aria-label="Ссылка управления" value="{{.Base}}/manage/{{.Token}}"></label>
+<p>Она заработает после создания игры. У кого есть ссылка, тот управляет игрой. Восстановить её нельзя.</p>
+</div>
+<button>Создать игру <span aria-hidden="true">→</span></button>
+</form>
+{{else if .Mode}}
+<p class="label">{{if eq .Mode "manage"}}Управление игрой{{else}}Личная страница{{end}}</p>
+<h2>{{.Title}}</h2>
+<p class="state">Сбор участников</p>
+<dl>
+<dt>Организатор и первый игрок</dt><dd>{{.Name}}</dd>
+{{if .Budget}}<dt>Бюджет подарка</dt><dd>{{.Budget}} ₽</dd>{{end}}
+{{if .Date}}<dt>Дата обмена</dt><dd>{{.Date}}</dd>{{end}}
+</dl>
+{{if eq .Mode "manage"}}
+<div class="note">
+<strong>Личное письмо · {{.Name}}</strong>
+{{if eq .Status "sent"}}<p>Отправлено в локальный тестовый ящик.</p>
+{{else if or (eq .Status "failed") (eq .Status "unknown")}}
+<form method="post" action="/manage/{{.Token}}/retry">
+<input type="hidden" name="attempt" value="{{.Attempt}}">
+{{if eq .Status "unknown"}}<p>Результат отправки неизвестен. Письмо могло дойти.</p>
+<label><input type="checkbox" required name="confirm" value="yes"> Отправить ещё раз, даже если получится дубликат</label>
+{{else}}<p>Не удалось отправить письмо.</p>{{end}}
+<button>Повторить отправку</button></form>
+{{else}}<p>Письмо готовится к отправке.</p><a href="/manage/{{.Token}}">Обновить статус</a>{{end}}
+</div>
+<p>Сохраните адрес этой страницы. Ссылка управления не придёт на почту.</p>
+{{else}}<p>Вы в игре. На этой странице видны условия обмена и состав участников.</p>{{end}}
+{{else}}
+<h2>Проверьте ссылку</h2><p role="alert">{{.Problem}}</p>
+{{end}}
+</section>
+</main>
+<footer>Локальная версия · Письма сохраняются на этом компьютере</footer>
+</body>
+</html>
