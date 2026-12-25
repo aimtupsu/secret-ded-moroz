@@ -36,3 +36,17 @@ func TestMailboxFailure(t *testing.T) {
 		t.Fatal("нет ошибки при недоступном ящике")
 	}
 }
+
+func TestCloseFailureDoesNotPublish(t *testing.T) {
+	dir := t.TempDir()
+	err := publish(dir, func(file *os.File) error {
+		if _, err := file.WriteString("личная ссылка"); err != nil {
+			return err
+		}
+		return file.Close() // subsequent Close must fail
+	})
+	files, readErr := os.ReadDir(dir)
+	if err == nil || readErr != nil || len(files) != 0 {
+		t.Fatalf("незавершённое письмо: %v, %v, %v", files, err, readErr)
+	}
+}
